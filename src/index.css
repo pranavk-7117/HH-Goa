@@ -23,3 +23,19 @@ nav { display:flex; gap:38px; } nav a { text-decoration:none; color:#10283a; fon
 .mini-formats .pfp-format svg,.mini-formats .id-format svg { background:rgba(255,255,255,.82); border-radius:50%; padding:5px; color:#07364d; }
 .mini-formats .pfp-format b,.mini-formats .id-format b { color:#082f46; text-shadow:0 1px 1px rgba(255,255,255,.8); }
 .mini-formats .pfp-format>* ,.mini-formats .id-format>* { position:relative; z-index:1; }
+
+/* Updated format picker and crop studio layout. */
+.preview-column>div:first-of-type { margin-bottom:-76px; }
+.preview-column>div:last-of-type { max-width:430px; margin:0 auto 6px; background:#77808b!important; border:1px solid #273547!important; border-radius:20px!important; box-shadow:none!important; transform:none; width:100%; }
+.preview-column>div:last-of-type .text-slate-300,.preview-column>div:last-of-type .text-slate-200 { color:#eef5fb!important; }
+.preview-column>div:last-of-type .text-slate-400 { color:#abc0d0!important; }
+.mini-formats { display:grid; grid-template-columns:1fr 1fr; }
+.mini-formats button { width:100%; height:110px; border-radius:9px; border:1px solid #e3e7e8; text-align:center; padding:14px 8px 12px; font-size:9px; position:relative; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; color:#082f46; }
+.mini-formats button.selected { border:2px solid #38789c; }
+.mini-formats button svg { margin:0 auto; width:28px; height:28px; flex:0 0 28px; }
+.mini-formats button span { margin-top:auto; line-height:1.15; }
+.mini-formats button b { font-size:9.5px; white-space:nowrap; }
+.mini-formats button small { font-size:8px; }
+.mini-formats .pfp-format::after { inset:9px 8px 22px; }
+.mini-formats .id-format::before { top:13px; }
+.mini-formats .id-format::after { bottom:30px; }

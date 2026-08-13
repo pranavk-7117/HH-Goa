@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Camera, Check, Heart, ImageUp, Layers3, Share2, Sparkles, Smartphone, WandSparkles, Zap } from 'lucide-react';
 import { ImageUploader } from './components/ImageUploader';
 import { CanvasPreview } from './components/CanvasPreview';
+import { PhotoAdjuster } from './components/PhotoAdjuster';
 import { ShareModal } from './components/ShareModal';
 import type { FrameTemplateId, GeneratorMode, PhotoTransform, UserBadgeData } from './types';
 import { SAMPLE_AVATARS } from './utils/sampleAvatars';
@@ -44,9 +45,9 @@ export function App() {
               <div className="perks"><div><Zap /><b>Fast</b><span>Results in seconds</span></div><div><Smartphone /><b>Mobile friendly</b><span>Works great on your phone</span></div><div><Share2 /><b>Ready to share</b><span>Download or post to X</span></div></div>
               <div className="script-line">Same People<br />Bigger Impact</div>
             </div>
-            <div className="preview-column"><h3>Your Preview</h3><p>This is what your frame/ID card will look like.</p><CanvasPreview mode={mode} userImage={userImage} transform={transform} setTransform={setTransform} template={template} badgeData={badgeData} onOpenShareModal={openShare} /></div>
+            <div className="preview-column"><h3>Your Preview</h3><p>This is what your frame/ID card will look like.</p><CanvasPreview mode={mode} userImage={userImage} transform={transform} setTransform={setTransform} template={template} badgeData={badgeData} onOpenShareModal={openShare} /><PhotoAdjuster transform={transform} setTransform={setTransform} /></div>
             <div className="details-column">
-              <h3>Try Format B: Builder ID Card</h3><div className="mini-formats"><div className="pfp-format"><ImageUp /><b>PFP Frame</b><small>Perfect for X</small></div><div className="id-format selected"><Check /><b>Builder ID Card</b><small>With your details</small></div></div>
+              <h3>Try Format B: Builder ID Card</h3><div className="mini-formats"><button type="button" className={`pfp-format ${mode === 'PFP_FRAME' ? 'selected' : ''}`} onClick={() => setMode('PFP_FRAME')}><ImageUp /><span><b>PFP Frame</b><small>Perfect for X</small></span></button><button type="button" className={`id-format ${mode === 'BUILDER_CARD' ? 'selected' : ''}`} onClick={() => setMode('BUILDER_CARD')}><Check /><span><b>Builder ID Card</b><small>With your details</small></span></button></div>
               <label>Your Name <i>*</i><input value={badgeData.name} onChange={e => setBadgeData({...badgeData, name:e.target.value})} /></label>
               <label>Your Stack / Role <i>*</i><select value={badgeData.role} onChange={e => setBadgeData({...badgeData, role:e.target.value})}><option>Full Stack Developer</option><option>Frontend Developer</option><option>AI / ML & LLMs</option><option>Product Designer</option></select></label>
               <label>Your Builder Title <small>(optional)</small><input value={badgeData.builderTitle} onChange={e => setBadgeData({...badgeData, builderTitle:e.target.value})} /></label>
