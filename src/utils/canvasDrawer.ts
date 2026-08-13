@@ -95,6 +95,13 @@ function drawPFPFrame(
   const size = 1080;
   const center = size / 2;
 
+  // The default preview mirrors the light, tropical Goa profile-frame artwork
+  // shown in the generator UI rather than the legacy neon cyber frame.
+  if (template === 'cyber_wave') {
+    drawGoaProfileFrame(ctx, userImage, transform, badgeData);
+    return;
+  }
+
   // Dark background fill
   ctx.fillStyle = '#090b16';
   ctx.fillRect(0, 0, size, size);
@@ -148,9 +155,6 @@ function drawPFPFrame(
 
   // 2. Draw Frame Overlay Branding according to Template
   switch (template) {
-    case 'cyber_wave':
-      drawCyberWaveTemplate(ctx, size, badgeData);
-      break;
     case 'sunset_vibe':
       drawSunsetVibeTemplate(ctx, size, badgeData);
       break;
@@ -166,6 +170,93 @@ function drawPFPFrame(
   }
 }
 
+function drawGoaProfileFrame(
+  ctx: CanvasRenderingContext2D,
+  userImage: HTMLImageElement | null,
+  transform: PhotoTransform,
+  badgeData: UserBadgeData
+) {
+  const size = 1080;
+  const centerX = 540;
+  const photoY = 625;
+
+  // Warm paper card base
+  const paper = ctx.createLinearGradient(0, 0, size, size);
+  paper.addColorStop(0, '#fffaf0');
+  paper.addColorStop(.6, '#fffdf7');
+  paper.addColorStop(1, '#e9f4f2');
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, size, size);
+  drawTropicalBackdrop(ctx, size, size);
+
+  // Small sun wash and tropical title treatment
+  const sun = ctx.createRadialGradient(100, 80, 5, 100, 80, 380);
+  sun.addColorStop(0, 'rgba(255,183,44,.34)');
+  sun.addColorStop(1, 'rgba(255,183,44,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, size, size);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#062d46';
+  ctx.font = 'italic 800 98px "Outfit", sans-serif';
+  ctx.fillText('HH Goa', centerX, 132);
+  ctx.font = '800 68px "Outfit", sans-serif';
+  ctx.fillText('2026', centerX, 195);
+  ctx.fillStyle = '#e87826';
+  ctx.font = 'italic 700 38px "Outfit", sans-serif';
+  ctx.fillText('Build · Meet · Create · Together', centerX, 250);
+
+  // Brush-like coral, yellow and teal rings
+  const rings = [
+    { r: 355, start: 3.46, end: 5.25, color: '#ffaf20', width: 31 },
+    { r: 365, start: .32, end: 2.08, color: '#f27622', width: 28 },
+    { r: 348, start: 1.98, end: 3.22, color: '#0e8e9d', width: 29 },
+    { r: 383, start: 5.48, end: 6.10, color: '#ffb32a', width: 22 },
+  ];
+  for (const ring of rings) {
+    ctx.save();
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = ring.width;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = .9;
+    ctx.beginPath();
+    ctx.arc(centerX, photoY, ring.r, ring.start, ring.end);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Portrait, neatly clipped inside the circular preview
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(centerX, photoY, 304, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = '#dfe7e4';
+  ctx.fillRect(centerX - 310, photoY - 310, 620, 620);
+  if (userImage) drawTransformedImage(ctx, userImage, centerX, photoY, transform, 620, 620);
+  else drawPlaceholderAvatar(ctx, centerX, photoY, 304);
+  ctx.restore();
+  ctx.strokeStyle = '#fffdf8';
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.arc(centerX, photoY, 310, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Palm silhouettes and a dark sea footer
+  ctx.fillStyle = '#073248';
+  ctx.beginPath();
+  ctx.moveTo(0, 880); ctx.quadraticCurveTo(170, 810, 330, 870); ctx.quadraticCurveTo(520, 940, 730, 855); ctx.quadraticCurveTo(900, 805, 1080, 860); ctx.lineTo(1080, 1080); ctx.lineTo(0, 1080); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#56c3c4';
+  ctx.lineWidth = 13;
+  ctx.beginPath(); ctx.moveTo(0, 920); ctx.bezierCurveTo(260, 855, 390, 990, 650, 905); ctx.bezierCurveTo(830, 845, 955, 910, 1080, 875); ctx.stroke();
+  ctx.fillStyle = '#fff9ef';
+  ctx.font = '700 31px "Space Grotesk", sans-serif';
+  ctx.letterSpacing = '12px';
+  ctx.fillText('SEE YOU IN GOA', centerX, 1015);
+  ctx.letterSpacing = '0px';
+  ctx.fillStyle = '#063046';
+  ctx.font = '800 24px "Space Grotesk", sans-serif';
+  ctx.fillText((badgeData.name || 'GOA BUILDER').toUpperCase(), centerX, 1055);
+}
+
 // ----------------------------------------------------
 // FORMAT B: BUILDER ID CARD RENDERING
 // ----------------------------------------------------
@@ -175,6 +266,9 @@ async function drawBuilderIDCard(
   transform: PhotoTransform,
   badgeData: UserBadgeData
 ) {
+  drawGoaBuilderIDCard(ctx, userImage, transform, badgeData);
+  return;
+
   const width = 1080;
   const height = 1440;
   const style = THEME_STYLES[badgeData.theme] || THEME_STYLES.cyan_cyber;
@@ -295,7 +389,7 @@ async function drawBuilderIDCard(
   ctx.fillRect(photoX, photoY, photoW, photoH);
 
   if (userImage) {
-    drawTransformedImage(ctx, userImage, photoX + photoW / 2, photoY + photoH / 2, transform, photoW, photoH);
+    drawTransformedImage(ctx, userImage!, photoX + photoW / 2, photoY + photoH / 2, transform, photoW, photoH);
   } else {
     drawPlaceholderAvatar(ctx, photoX + photoW / 2, photoY + photoH / 2, photoW);
   }
@@ -443,62 +537,118 @@ async function drawBuilderIDCard(
   }
 }
 
+function drawGoaBuilderIDCard(
+  ctx: CanvasRenderingContext2D,
+  userImage: HTMLImageElement | null,
+  transform: PhotoTransform,
+  badgeData: UserBadgeData
+) {
+  const width = 1080;
+  const height = 1440;
+  const center = width / 2;
+  const background = ctx.createLinearGradient(0, 0, width, height);
+  background.addColorStop(0, '#fffdf6');
+  background.addColorStop(.68, '#f7f4e8');
+  background.addColorStop(1, '#d8eeea');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, width, height);
+  drawTropicalBackdrop(ctx, width, height);
+
+  // Fine event-card outline and title
+  ctx.strokeStyle = '#0d5068';
+  ctx.lineWidth = 12;
+  drawRoundedRect(ctx, 32, 32, width - 64, height - 64, 42, false, true);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#07334b';
+  ctx.font = 'italic 800 79px "Outfit", sans-serif';
+  ctx.fillText('HH Goa', center, 147);
+  ctx.font = '800 52px "Outfit", sans-serif';
+  ctx.fillText('2026', center, 205);
+  ctx.fillStyle = '#d77a25';
+  ctx.font = '700 20px "Space Grotesk", sans-serif';
+  ctx.fillText('OFFICIAL BUILDER ID', center, 253);
+  ctx.fillStyle = '#0a4e66';
+  ctx.fillRect(186, 282, 708, 4);
+
+  // Decorative tropical ring around portrait
+  const ringSpecs = [
+    {r: 250, start: 3.3, end: 5.45, color: '#f5a923', width: 25},
+    {r: 263, start: .15, end: 1.65, color: '#e56d25', width: 23},
+    {r: 250, start: 1.78, end: 3.0, color: '#159495', width: 24},
+  ];
+  for (const ring of ringSpecs) {
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = ring.width;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(center, 555, ring.r, ring.start, ring.end); ctx.stroke();
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.arc(center, 555, 215, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = '#dfe9e3'; ctx.fillRect(center - 220, 335, 440, 440);
+  if (userImage) drawTransformedImage(ctx, userImage, center, 555, transform, 440, 440);
+  else drawPlaceholderAvatar(ctx, center, 555, 215);
+  ctx.restore();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(center, 555, 220, 0, Math.PI * 2); ctx.stroke();
+
+  // Identity details — same content the form produces
+  ctx.fillStyle = '#092f45';
+  ctx.font = '800 51px "Outfit", sans-serif';
+  ctx.fillText((badgeData.name || 'YOUR NAME').toUpperCase(), center, 915);
+  ctx.fillStyle = '#e27f26';
+  ctx.font = '700 25px "Space Grotesk", sans-serif';
+  ctx.fillText((badgeData.role || 'BUILDER').toUpperCase(), center, 963);
+  ctx.fillStyle = '#49636d';
+  ctx.font = '600 23px "Space Grotesk", sans-serif';
+  ctx.fillText(badgeData.builderTitle || 'Ideas → Impact', center, 1008);
+  ctx.strokeStyle = '#cbd9d4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(170, 1045); ctx.lineTo(910, 1045); ctx.stroke();
+  ctx.fillStyle = '#0c5367'; ctx.font = '700 20px "Space Grotesk", sans-serif';
+  ctx.fillText('CODE  ·  COMMUNITY  ·  IMPACT', center, 1088);
+
+  // Deep-blue footer with Goa event line
+  ctx.fillStyle = '#082f46';
+  drawRoundedRect(ctx, 45, 1120, width - 90, 260, 26, true, false);
+  ctx.strokeStyle = '#42c1bd'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(70, 1190); ctx.bezierCurveTo(240, 1130, 350, 1240, 540, 1175); ctx.bezierCurveTo(720, 1115, 875, 1200, 1010, 1150); ctx.stroke();
+  ctx.fillStyle = '#f6b436'; ctx.font = '800 30px "Space Grotesk", sans-serif';
+  ctx.fillText('SEE YOU IN GOA', center, 1274);
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 21px "Space Grotesk", sans-serif';
+  ctx.fillText(`#FrameInGoa   ·   ${badgeData.badgeId}`, center, 1320);
+  ctx.fillStyle = '#8ed1ca'; ctx.font = '600 18px "Space Grotesk", sans-serif';
+  ctx.fillText('BUILD · MEET · CREATE · TOGETHER', center, 1355);
+}
+
+/** Soft sunset, sea and palm accents shared by both generated Goa formats. */
+function drawTropicalBackdrop(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  const sky = ctx.createLinearGradient(0, 0, 0, height * .78);
+  sky.addColorStop(0, 'rgba(94,77,139,.48)');
+  sky.addColorStop(.30, 'rgba(237,117,110,.38)');
+  sky.addColorStop(.62, 'rgba(255,169,75,.40)');
+  sky.addColorStop(1, 'rgba(18,130,151,.32)');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+
+  // Gentle sunshine and horizon bands keep the canvas from reading as empty.
+  const sunX = width * .86;
+  const sunY = height * .09;
+  const glow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, width * .36);
+  glow.addColorStop(0, 'rgba(255,247,185,.72)');
+  glow.addColorStop(.28, 'rgba(255,189,69,.34)');
+  glow.addColorStop(1, 'rgba(255,145,64,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = 'rgba(255,231,150,.86)';
+  ctx.beginPath(); ctx.arc(sunX, sunY, width * .055, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(6,84,109,.27)';
+  ctx.beginPath();
+  ctx.moveTo(0, height * .73);
+  ctx.quadraticCurveTo(width * .2, height * .67, width * .42, height * .74);
+  ctx.quadraticCurveTo(width * .65, height * .80, width, height * .69);
+  ctx.lineTo(width, height); ctx.lineTo(0, height); ctx.closePath(); ctx.fill();
+
+}
+
 // ----------------------------------------------------
 // TEMPLATE DRAWING HELPERS FOR FORMAT A
 // ----------------------------------------------------
-function drawCyberWaveTemplate(ctx: CanvasRenderingContext2D, size: number, badgeData: UserBadgeData) {
-  const center = size / 2;
-
-  // Outer Neon Rings
-  ctx.save();
-  ctx.lineWidth = 24;
-  const grad = ctx.createConicGradient(0, center, center);
-  grad.addColorStop(0, '#00f2fe');
-  grad.addColorStop(0.33, '#4facfe');
-  grad.addColorStop(0.66, '#ff4e50');
-  grad.addColorStop(1, '#00f2fe');
-  ctx.strokeStyle = grad;
-  ctx.shadowColor = '#00f2fe';
-  ctx.shadowBlur = 20;
-  ctx.beginPath();
-  ctx.arc(center, center, 465, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-  ctx.restore();
-
-  // Bottom Banner Ribbon
-  const bannerY = size - 140;
-  ctx.save();
-  const bannerGrad = ctx.createLinearGradient(100, bannerY, size - 100, bannerY);
-  bannerGrad.addColorStop(0, '#ff4e50');
-  bannerGrad.addColorStop(0.5, '#f9d423');
-  bannerGrad.addColorStop(1, '#00f2fe');
-  ctx.fillStyle = bannerGrad;
-  ctx.shadowColor = '#ff4e50';
-  ctx.shadowBlur = 25;
-  drawRoundedRect(ctx, 160, bannerY - 35, size - 320, 85, 42, true, false);
-  ctx.shadowBlur = 0;
-
-  ctx.fillStyle = '#080a16';
-  ctx.font = '900 44px "Outfit", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('HH GOA 2026', center, bannerY + 22);
-  ctx.restore();
-
-  // Top Badge Arch
-  ctx.save();
-  ctx.fillStyle = 'rgba(11, 15, 36, 0.9)';
-  ctx.strokeStyle = '#00f2fe';
-  ctx.lineWidth = 4;
-  drawRoundedRect(ctx, center - 180, 50, 360, 60, 30, true, true);
-
-  ctx.fillStyle = '#00f2fe';
-  ctx.font = '800 24px "Space Grotesk", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(badgeData.role ? badgeData.role.toUpperCase() : 'BUILDER PASS', center, 90);
-  ctx.restore();
-}
-
 function drawSunsetVibeTemplate(ctx: CanvasRenderingContext2D, size: number, badgeData: UserBadgeData) {
   const center = size / 2;
 
